@@ -2240,6 +2240,12 @@ sampleReady.then(priv); connect();
   btn.onclick = () => { want = want === 'on' ? 'off' : 'on'; store.set('tired-pointer', want); label(); show(want === 'on'); };
   fine.addEventListener('change', label); label();
 }
+// menu links scroll without adding #section to the address
+if (!window.claude) {
+  const tidy = () => { const to = /^#[a-z]+$/.test(location.hash) && $(location.hash); if (location.hash) history.replaceState(null, '', location.pathname + location.search); if (to) { const go = () => scrollTo({ top: to.getBoundingClientRect().top + scrollY - 66, behavior: 'instant' }); go(); setTimeout(go, 120); } };      // twice, because the browser's own slow scroll may still be running
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]:not(.skip)'), to = a && $(a.getAttribute('href')); if (!to || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); to.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' }); });
+  addEventListener('load', () => setTimeout(tidy, 300));
+}
 // keep unsaved words across an update of the page
 const hot = window.claude?.hot, typed = ['words', 'note', 'askT', 'ownT', 'sBed', 'sWake', 'sIn', 'sOut', 'aiT'];
 hot?.snapshot?.(() => ({ pane: ['paneStart', 'paneWords'].find(p => !$('#' + p).hidden), typed: typed.map(i => $('#' + i).value), state: JSON.stringify(st) }));
