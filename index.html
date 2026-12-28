@@ -502,7 +502,7 @@ body[data-v=check] .foot0{display:none}
 .msg.care a{font-weight:600}
 .msg.note{background:none;padding:0 4px;font-size:15px;color:var(--ink2)}
 .msg .from{white-space:normal}
-.msg .btn{background:var(--panel)}
+.msg .btn{background:var(--panel);display:flex;width:fit-content}
 .sugg{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none}
 .sugg:empty{display:none}
 .sugg .chip{flex:none}
@@ -707,6 +707,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 @media(min-width:900px) and (max-width:1199px){.panels{gap:36px 18px}.pv{height:350px;padding:18px}.pv1{grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:10px;padding-inline:12px}.pv1 li{font-size:13px;grid-template-columns:22px 1fr auto;gap:6px}.pv1 li i{width:22px;height:22px}.pv2 span{font-size:15px}.pv2 small{font-size:13px}.pv3 h4{font-size:24px}}
 @media(max-width:1239px){.egs{margin-left:-10px}}
 @media(min-width:640px) and (max-width:959px){.figs{grid-template-columns:1fr 1fr}.figs .stat{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto!important;gap:8px 32px;align-items:start}.stat h3{grid-column:1/-1}.stat .num{grid-row:2/4}}
+
+.phead{padding-top:clamp(30px,4.2vw,60px)}
+.phead .cls{margin-top:30px}
+@media(max-width:959px){.clsout{order:1}.clsin{order:2}.clsmore{order:3}.cls:has(#clsfew:not([hidden])) .clsin{order:0}}
 </style>
 </head>
 <body data-v="home">
@@ -2164,6 +2168,7 @@ function go(id, { push = true, smooth = true } = {}) {
   scrollTo({ top: top || p.s && p.e.dataset.step !== id ? y : 0, behavior: same && smooth && !reduced.matches ? 'smooth' : 'instant' });
   if (push && shown !== id) try { history.pushState({ at: id }, '', location.pathname + location.search); } catch {}
   if (p.v === 'schools') renderClass(); if (p.v === 'home') homeCharts();
+  if (!same && Date.now() - toastAt > 500) $('#toast').hidden = true;
   shown = id; if (!same && was) $('#main').focus({ preventScroll: true }); spy();
 }
 function menuOpen(on) { document.body.classList.toggle('open', on); $('#menu').setAttribute('aria-expanded', on); }
@@ -2183,7 +2188,7 @@ let spyRaf = 0; const spy = () => {
 };
 addEventListener('scroll', () => { spyRaf ||= requestAnimationFrame(spy); }, { passive: true });
 
-let toastT; function toast(msg, act, fn) { const t = $('#toast'); t.textContent = ''; const s = document.createElement('span'); s.textContent = msg; t.append(s); if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act; b.onclick = () => { t.hidden = true; fn(); }; t.append(b); } t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, act ? 7000 : 3500); }
+let toastT, toastAt = 0; function toast(msg, act, fn) { const t = $('#toast'); toastAt = Date.now(); t.textContent = ''; const s = document.createElement('span'); s.textContent = msg; t.append(s); if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act; b.onclick = () => { t.hidden = true; fn(); }; t.append(b); } t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, act ? 7000 : 3500); }
 
 /* ---------- AI (only inside Claude; hidden everywhere else) ---------- */
 const cap = { sample: null };
